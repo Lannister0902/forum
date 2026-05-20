@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BBS 论坛系统架构图</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #1a1a2e;
+            color: #e0e0e0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+        h1 {
+            color: #00d4ff;
+            font-size: 28px;
+            margin-bottom: 30px;
+            text-align: center;
+            letter-spacing: 2px;
+        }
+        .mermaid {
+            background: #16213e;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 212, 255, 0.1);
+            max-width: 100%;
+            overflow-x: auto;
+        }
+        .legend {
+            margin-top: 30px;
+            background: #16213e;
+            border-radius: 12px;
+            padding: 20px 30px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+            max-width: 900px;
+            width: 100%;
+        }
+        .legend h2 {
+            color: #00d4ff;
+            font-size: 18px;
+            margin-bottom: 15px;
+        }
+        .legend-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 10px;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 0;
+        }
+        .legend-color {
+            width: 16px;
+            height: 16px;
+            border-radius: 4px;
+            flex-shrink: 0;
+        }
+        .note {
+            margin-top: 20px;
+            background: #16213e;
+            border-radius: 12px;
+            padding: 20px 30px;
+            max-width: 900px;
+            width: 100%;
+            border-left: 4px solid #00d4ff;
+        }
+        .note h3 { color: #00d4ff; margin-bottom: 10px; }
+        .note ul { padding-left: 20px; line-height: 1.8; }
+        .note li { color: #b0b0b0; }
+    </style>
+</head>
+<body>
+    <h1>BBS 论坛系统架构图</h1>
+
+    <div class="mermaid">
+flowchart TB
+    subgraph Client["🌐 客户端 (Browser)"]
+        Vue["Vue 3 + Vite\nPinia 状态管理\nVue Router\nElement Plus\nAxios\nVueQuill 编辑器"]
+    end
+
+    subgraph Filters["🔧 过滤器链 (Filter Chain)"]
+        direction LR
+        Cors["CorsFilter\n跨域处理"]
+        FlowLimit["FlowLimitingFilter\nIP限流 (Redis)"]
+        JwtFilter["JwtAuthenticationFilter\nJWT认证"]
+        ReqLog["RequestLogFilter\n请求日志"]
+    end
+
+    subgraph Controllers["📋 控制器层 (Controller)"]
+        AuthC["AuthorizeController\n/api/auth\n登录·注册·验证码·重置密码"]
+        UserC["AccountController\n/api/user\n用户信息·修改邮箱·改密码·隐私"]
+        ForumC["ForumController\n/api/forum\n帖子·评论·点赞·收藏"]
+        ImageC["ImageController\n/api/image\n图片上传"]
+        NotiC["NotificationController\n/api/notification\n消息通知"]
+        AiC["AiChatController\n/api/ai\nAI对话 (SSE流式)"]
+    end
+
+    subgraph Services["⚙️ 业务逻辑层 (Service)"]
+        AccountSvc["AccountService\n账户注册·验证码·密码管理"]
+        TopicSvc["TopicService\n帖子CRUD·评论·点赞收藏\nRedis缓冲·定时批量写入"]
+        ImageSvc["ImageService\n图片上传·MinIO交互"]
+        NotiSvc["NotificationService\n消息通知管理"]
+        AiSvc["AiService\nDeepSeek AI集成\nSSE流式输出"]
+    end
+
+    subgraph Middleware["💾 中间件 / 基础设施"]
+        MySQL[("MySQL\n用户·帖子·评论\n通知·收藏·图片")]
+        Redis[("Redis\nJWT黑名单\n验证码存储 (3min)\nIP限流计数\n点赞收藏缓冲")]
+        MinIO[("MinIO\n头像·帖子图片\n对象存储")]
+        RabbitMQ["RabbitMQ\nmail 队列\n异步邮件发送"]
+        DeepSeek["DeepSeek AI\n大语言模型\nRAG知识库"]
+    end
+
+    subgraph Listener["👂 消息监听"]
+        MailListener["MailQueueListener\n消费邮件消息"]
+    end
+
+    subgraph Email["📧 邮件服务"]
+        SMTP["JavaMailSender\nSMTP 163邮箱"]
+    end
+
+    subgraph Security["🔒 安全层 (Spring Security)"]
+        SecConfig["SecurityConfiguration\n无状态Session\nCSRF禁用\n角色权限控制"]
+    end
+
+    %% Client -> Server
+    Client -->|"HTTP / HTTPS\nJWT Token"| Filters
+    Filters --> Controllers
+    Controllers --> Services
+
+    %% Services -> Middleware
+    AccountSvc -->|"MyBatis-Plus\nCRUD"| MySQL
+    AccountSvc -->|"验证码存取\n限流计数"| Redis
+    AccountSvc -->|"投递邮件消息"| RabbitMQ
+    TopicSvc -->|"MyBatis-Plus\nCRUD"| MySQL
+    TopicSvc -->|"点赞/收藏缓冲\n定时刷入DB"| Redis
+    ImageSvc -->|"上传/下载图片"| MinIO
+    ImageSvc -->|"存储图片记录"| MySQL
+    NotiSvc -->|"MyBatis-Plus\nCRUD"| MySQL
+    AiSvc -->|"HTTP SSE\n流式请求"| DeepSeek
+
+    %% RabbitMQ -> Listener -> Email
+    RabbitMQ -->|"消费消息"| MailListener
+    MailListener -->|"发送邮件"| SMTP
+
+    %% Security wraps Filters
+    SecConfig -.->|"配置过滤链"| Filters
+
+    %% Styles
+    style Client fill:#4361ee,stroke:#4361ee,color:#fff
+    style Filters fill:#7209b7,stroke:#7209b7,color:#fff
+    style Controllers fill:#f72585,stroke:#f72585,color:#fff
+    style Services fill:#4cc9f0,stroke:#4cc9f0,color:#000
+    style Middleware fill:#06d6a0,stroke:#06d6a0,color:#000
+    style Listener fill:#fb8500,stroke:#fb8500,color:#000
+    style Email fill:#ffb703,stroke:#ffb703,color:#000
+    style Security fill:#e63946,stroke:#e63946,color:#fff
+    style MySQL fill:#0077b6,stroke:#0077b6,color:#fff
+    style Redis fill:#d62828,stroke:#d62828,color:#fff
+    style MinIO fill:#c1121f,stroke:#c1121f,color:#fff
+    style RabbitMQ fill:#f77f00,stroke:#f77f00,color:#000
+    style DeepSeek fill:#7209b7,stroke:#7209b7,color:#fff
+    </div>
+
+    <div class="legend">
+        <h2>图例说明</h2>
+        <div class="legend-grid">
+            <div class="legend-item">
+                <div class="legend-color" style="background:#4361ee"></div>
+                <span>前端应用 (Vue 3)</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background:#7209b7"></div>
+                <span>过滤器链 / 安全</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background:#f72585"></div>
+                <span>控制器层 (REST API)</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background:#4cc9f0"></div>
+                <span>业务逻辑层 (Service)</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background:#06d6a0"></div>
+                <span>数据库 / 中间件</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background:#fb8500"></div>
+                <span>消息监听 / 邮件</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="note">
+        <h3>技术栈总结</h3>
+        <ul>
+            <li><b>后端框架：</b>Spring Boot 3.5 + Spring Security 6 + MyBatis-Plus</li>
+            <li><b>前端框架：</b>Vue 3 + Vite + Pinia + Element Plus</li>
+            <li><b>数据库：</b>MySQL (持久化) + Redis (缓存/缓冲)</li>
+            <li><b>对象存储：</b>MinIO (图片/头像)</li>
+            <li><b>消息队列：</b>RabbitMQ (异步邮件发送)</li>
+            <li><b>AI集成：</b>DeepSeek 大模型 (SSE 流式输出)</li>
+            <li><b>认证方式：</b>JWT 无状态令牌 (Session = STATELESS)</li>
+            <li><b>邮件服务：</b>Spring Mail + SMTP (163邮箱)</li>
+        </ul>
+    </div>
+
+    <script>
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'dark',
+            flowchart: {
+                useMaxWidth: true,
+                htmlLabels: true,
+                curve: 'basis',
+                padding: 20
+            },
+            themeVariables: {
+                darkMode: true,
+                background: '#16213e',
+                primaryColor: '#4cc9f0',
+                lineColor: '#888',
+                textColor: '#e0e0e0'
+            }
+        });
+    </script>
+</body>
+</html>
