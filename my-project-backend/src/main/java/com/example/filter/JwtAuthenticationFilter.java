@@ -20,6 +20,7 @@ import java.io.IOException;
 /**
  * 用于对请求头中Jwt令牌进行校验的工具，为当前请求添加用户验证信息
  * 并将用户的ID存放在请求对象属性中，方便后续使用
+ * 由于 SpringSecurity 的过滤器链会在任何请求中进行权限验证，因此该过滤器必须在其之前执行，否则无法正确处理用户身份验证
  */
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {

@@ -75,7 +75,7 @@ public class AccountServiceImpl extends ServiceImpl<AccountMapper, Account> impl
     }
 
     /**
-     * 生成注册验证码存入Redis中，并将邮件发送请求提交到消息队列等待发送
+     * 生成注册验证码存入Redis中，生产者AccountServiceImpl将邮件发送请求提交到消息队列等待发送
      * @param type 类型
      * @param email 邮件地址
      * @param address 请求IP地址
@@ -89,7 +89,7 @@ public class AccountServiceImpl extends ServiceImpl<AccountMapper, Account> impl
             // 2. 生成随机验证码
             Random random = new Random();
             int code = random.nextInt(899999) + 100000; // 6位随机数
-            // 3. 发送到消息队列
+            // 3. 发送{type, email, code}到消息队列
             Map<String, Object> data = Map.of("type",type,"email", email, "code", code);
             rabbitTemplate.convertAndSend(Const.MQ_MAIL, data);
             // 4. 存入Redis（3分钟过期）

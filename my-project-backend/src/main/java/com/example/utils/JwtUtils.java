@@ -19,6 +19,8 @@ import java.util.concurrent.TimeUnit;
 
 /**
  * 用于处理Jwt令牌的工具类，Jwt包含用户信息，但不能被伪造（因为有签名），退出登录时，把ID加入黑名单，下次不能使用
+ * 用户频繁登录刷令牌时，进行频率检测并且阶段封禁，防止恶意刷接口登录生成Jwt令牌，保护系统安全和资源
+ * 由于该工具类需要访问Redis进行黑名单操作，因此必须在SpringSecurity过滤器链之后执行，以确保用户身份验证和授权已经完成
  */
 @Component
 public class JwtUtils {

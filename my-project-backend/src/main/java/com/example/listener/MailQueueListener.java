@@ -11,7 +11,7 @@ import org.springframework.stereotype.Component;
 import java.util.Map;
 
 /**
- * 用于处理邮件发送的消息队列监听器
+ * 用于处理邮件发送的消息队列监听器（消费者）
  */
 @Component
 @RabbitListener(queues = "mail")
@@ -24,7 +24,7 @@ public class MailQueueListener {
     String username;
 
     /**
-     * 处理邮件发送
+     * 处理SMTP邮件发送
      * @param data 邮件信息
      */
     @RabbitHandler

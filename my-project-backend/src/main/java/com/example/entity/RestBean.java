@@ -7,7 +7,7 @@ import org.slf4j.MDC;
 import java.util.Optional;
 
 /**
- * 响应实体类封装，Rest风格
+ * 响应实体类封装，Rest风格的接口统一使用这个类进行响应封装
  * @param code 状态码
  * @param data 响应数据
  * @param message 其他消息

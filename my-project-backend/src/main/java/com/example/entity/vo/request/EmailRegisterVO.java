@@ -6,7 +6,7 @@ import lombok.Data;
 import org.hibernate.validator.constraints.Length;
 
 /**
- * 用户注册表单信息
+ * 用户注册表单信息，前端在用户填写注册表单后，会将这些数据封装成EmailRegisterVO对象发送给后端进行处理
  */
 @Data
 public class EmailRegisterVO {

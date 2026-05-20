@@ -13,7 +13,9 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * 专用用于处理错误页面的Controller
+ * 专用用于处理错误页面的Controller，SpringBoot默认会将所有错误请求转发到/error路径，这里统一处理并返回自定义的JSON格式响应
+ * 通过继承AbstractErrorController，可以方便地获取错误属性和状态码，并且不需要单独配置错误页面映射
+ * 适用于全局异常处理之外的一些特殊错误，例如404、405等，能够提供更友好的错误提示
  */
 @RestController
 @RequestMapping({"${server.error.path:${error.path:/error}}"})

@@ -9,7 +9,7 @@ import java.util.Arrays;
 import java.util.function.Consumer;
 
 /**
- * 用于DTO快速转换VO实现，只需将DTO类继承此类即可使用
+ * 用于数据传输层DTO快速转换视图层VO实现，只需将DTO类继承此类即可使用asViewObject方法快速转换为VO对象
  */
 public interface BaseData {
     /**

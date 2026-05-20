@@ -3,6 +3,7 @@ package com.example;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
+// 主应用类，Spring Boot项目的入口点，负责启动整个应用
 @SpringBootApplication
 public class MyProjectBackendApplication {
 

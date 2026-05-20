@@ -14,6 +14,7 @@ import java.io.IOException;
 
 /**
  * 跨域配置过滤器，仅处理跨域，添加跨域响应头
+ * 由于 SpringSecurity 的过滤器链会在任何请求中进行权限验证，因此跨域过滤器必须在其之前执行，否则无法正确处理跨域请求
  */
 @Component
 @Order(Const.ORDER_CORS)
