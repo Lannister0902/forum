@@ -80,6 +80,7 @@ const router = createRouter({
     ]
 })
 
+// 全局路由守卫检查用户登录状态和管理员权限，未登录用户访问需要认证的页面会被重定向到登录页。
 router.beforeEach((to, from, next) => {
     const unauthorized = isUnauthorized(), admin = isRoleAdmin()
     if(to.name.startsWith('welcome') && !unauthorized) {

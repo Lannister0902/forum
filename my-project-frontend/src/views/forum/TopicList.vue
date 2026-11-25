@@ -45,6 +45,7 @@ function updateList() {
   apiForumTopicList(topics.page, topics.type, data => {
     if(data) {
       data.forEach(d => topics.list.push(d))
+      // 追加数据到列表
       topics.page++
     }
     if(!data || data.length < 10)
@@ -84,6 +85,8 @@ onMounted(() => {
       </light-card>
       <transition name="el-fade-in" model="out-in">
         <div v-if="topics.list.length">
+          <!-- 使用 Element Plus 的 `v-infinite-scroll` 指令实现无限滚动，用户滚到底部时自动请求下一页数据，新数据直接追加到列表底部 -->
+          <!-- 配合Forum.vue的 `<keep-alive>` 缓存组件，从帖子详情页返回时保留已加载的数据和滚动位置 -->
           <div style="margin-top: 9px; display: flex; flex-direction: column; gap: 9px"
                v-infinite-scroll="updateList">
             <light-card v-for="item in topics.list" v-if="store.forum.types.length" class="topic-card"

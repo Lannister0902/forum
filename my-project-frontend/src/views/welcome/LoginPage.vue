@@ -2,7 +2,7 @@
   <div style="text-align: center;margin: 0 20px">
     <div style="margin-top: 150px">
       <div style="font-size: 25px;font-weight: bold">登录</div>
-      <div style="font-size: 14px;color: grey">在进入论坛之前请先输入用户名和密码进行登录</div>
+      <div style="font-size: 14px;color: grey">在进入校园互动交流平台之前请先输入用户名和密码进行登录</div>
     </div>
     <div style="margin-top: 50px">
       <el-form :model="form" :rules="rules" ref="formRef">

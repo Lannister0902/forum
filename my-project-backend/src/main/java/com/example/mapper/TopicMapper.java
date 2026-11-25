@@ -44,6 +44,7 @@ public interface TopicMapper extends BaseMapper<Topic> {
             """)
     int userInteractCount(int tid, int uid, String type);
 
+    // 联合查询
     @Select("""
             select * from db_topic_interact_collect right join db_topic on tid = db_topic.id
             where db_topic_interact_collect.uid = #{uid}

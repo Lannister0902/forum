@@ -101,6 +101,7 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
         }
     }
 
+    // 管理员接口，分页查询所有帖子，不区分类型
     @Override
     public JSONObject listAllTopicsByPage(int page, int size) {
         Page<Topic> topicPage = baseMapper.selectPage(Page.of(page, size),
@@ -113,11 +114,14 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
         return object;
     }
 
+    // 前台接口，分页查询帖子，可以选择帖子类型（type=0时查询全部类型），返回预览信息
     @Override
     public List<TopicPreviewVO> listTopicByPage(int pageNumber, int type) {
+        // 先从 Redis 缓存取，缓存 key 格式是 forum:topic:preview:{页码}:{类型}
         String key = Const.FORUM_TOPIC_PREVIEW_CACHE + pageNumber + ":" + type;
         List<TopicPreviewVO> list = cacheUtils.takeListFromCache(key, TopicPreviewVO.class);
-        if(list != null) return list;
+        if(list != null) return list;   //缓存命中，直接返回
+        // 缓存未命中，查数据库
         Page<Topic> page = Page.of(pageNumber, 10);
         if(type == 0){
             baseMapper.selectPage(page, Wrappers.<Topic>query().orderByDesc("time"));
@@ -128,6 +132,7 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
         if(topics.isEmpty())
             return null;
         list = topics.stream().map(this::resolveToPreview).toList();
+        // 将结果存入 Redis 缓存，设置过期时间为 60 秒
         cacheUtils.saveListToCache(key, list, 60);
         return list;
     }
@@ -144,6 +149,7 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
         }).toList();
     }
 
+    // 查询帖子详情，包含：帖子内容、作者信息（根据隐私设置）、点赞数、收藏数、评论数，以及当前用户的点赞和收藏状态
     @Override
     public TopicDetailVO getTopic(int tid, int uid) {
         TopicDetailVO vo = new TopicDetailVO();
@@ -245,6 +251,7 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
         return null;
     }
 
+    // 查询帖子评论，分页返回评论列表，评论包含：评论内容、作者信息（根据隐私设置）和被引用的评论内容（如果有的话）。匿名帖的评论需要特殊处理
     @Override
     public List<CommentVO> comments(int tid, int pageNumber) {
         Page<TopicComment> page = Page.of(pageNumber, 10);
@@ -375,9 +382,11 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
         return target;
     }
 
+    // 将帖子实体转换为预览视图对象，预览对象包含：帖子基本信息、作者信息（根据隐私设置）、点赞数、收藏数、预览文本（纯文本，最多300字）和预览图片列表
     private TopicPreviewVO resolveToPreview(Topic topic) {
         TopicPreviewVO vo = new TopicPreviewVO();
         if(topic.getType() == 4) {
+            // 对于匿名分类（type=4）的帖子，不查询用户的真实信息，而是使用"匿名用户"作为作者名，显示系统默认头像
             vo.setUsername("匿名用户");
             vo.setAvatar(null);
         } else {

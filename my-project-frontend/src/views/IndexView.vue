@@ -32,7 +32,7 @@ const selectedType = computed({
 
 const userMenu = computed(() => [
   {
-    title: '校园论坛', icon: Location, sub: [
+    title: '校园互动交流平台', icon: Location, sub: [
       { title: '帖子广场', icon: Tickets, index: '/index' },
       ...topicTypes.value.map(item => ({
         title: item.name,

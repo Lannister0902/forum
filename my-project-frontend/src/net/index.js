@@ -7,7 +7,7 @@ import router from "@/router";
 
 const authItemName = "authorize"
 
-// 请求时自动携带令牌
+// 构造 Authorization: Bearer xxx 请求头，请求时自动携带Token
 const accessHeader = () => {
     return {
         'Authorization': `Bearer ${takeAccessToken()?.token}`
@@ -29,6 +29,7 @@ const defaultFailure = (message, status, url) => {
     ElMessage.warning(message)
 }
 
+// 读取 token，同时检查过期时间，过期则自动清除
 function takeAccessToken() {
     const str = localStorage.getItem(authItemName) || sessionStorage.getItem(authItemName);
     if(!str) return null
@@ -41,7 +42,7 @@ function takeAccessToken() {
     return authObj
 }
 
-// 存储令牌
+// 存储 token，勾选"记住我"存 localStorage，否则存 sessionStorage |
 function storeAccessToken(remember, token, expire, role){
     const authObj = { token, expire, role }
     const str = JSON.stringify(authObj)
@@ -51,6 +52,7 @@ function storeAccessToken(remember, token, expire, role){
         sessionStorage.setItem(authItemName, str)
 }
 
+// 删除 token，可选跳转到登录页
 function deleteAccessToken(redirect = false) {
     localStorage.removeItem(authItemName)
     sessionStorage.removeItem(authItemName)
@@ -59,6 +61,7 @@ function deleteAccessToken(redirect = false) {
     }
 }
 
+// 内部请求函数，统一处理响应结果，成功调用 success，失败调用 failure，发生错误调用 error
 function internalPost(url, data, headers, success, failure, error = defaultError){
     axios.post(url, data, { headers: headers }).then(({data}) => {
         if(data.code === 200) {
@@ -72,6 +75,7 @@ function internalPost(url, data, headers, success, failure, error = defaultError
     }).catch(err => error(err))
 }
 
+// GET 请求版本，其他同上
 function internalGet(url, headers, success, failure, error = defaultError){
     axios.get(url, { headers: headers }).then(({data}) => {
         if(data.code === 200) {
@@ -94,15 +98,17 @@ function login(username, password, remember, success, failure = defaultFailure){
         'Content-Type': 'application/x-www-form-urlencoded'
     }, (data) => {
         storeAccessToken(remember, data.token, data.expire, data.role) // 存储令牌
-        ElMessage.success(`登录成功，欢迎 ${data.username} 来到校园论坛`)
+        ElMessage.success(`登录成功，欢迎 ${data.username} 来到校园互动交流平台`)
         success(data)
     }, failure)
 }
 
+// 公开的 POST 请求函数，自动携带 Authorization 头
 function post(url, data, success, failure = defaultFailure) {
     internalPost(url, data, accessHeader() , success, failure)
 }
 
+// 公开的 POST 请求函数，返回原生 fetch Promise，适用于需要自定义处理非JSON响应的情况，如文件上传下载等
 function fetchPost(url, data) {
     return fetch(axios.defaults.baseURL + url, {
         method: 'POST',
@@ -114,6 +120,7 @@ function fetchPost(url, data) {
     })
 }
 
+// 退出登录函数，调用后会删除本地存储的 token，并可选跳转到登录页
 function logout(success, failure = defaultFailure){
     get('/api/auth/logout', () => {
         deleteAccessToken()
@@ -122,6 +129,7 @@ function logout(success, failure = defaultFailure){
     }, failure)
 }
 
+// 公开的 GET 请求函数，自动携带 Authorization 头
 function get(url, success, failure = defaultFailure) {
     internalGet(url, accessHeader(), success, failure)
 }

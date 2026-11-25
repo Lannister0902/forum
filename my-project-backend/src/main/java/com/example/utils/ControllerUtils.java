@@ -8,9 +8,9 @@ import java.util.function.Supplier;
 @Component
 public class ControllerUtils {
     /**
-     * 针对于返回值为String作为错误信息的方法进行统一处理
+     * 针对于返回值为String作为错误信息的Service层方法进行统一处理
      * @param action 具体操作
-     * @return 响应结果
+     * @return 响应结果，message返回 null 表示成功，返回非 null 字符串表示错误信息
      * @param <T> 响应结果类型
      */
     public  <T> RestBean<T> messageHandle(Supplier<String> action){

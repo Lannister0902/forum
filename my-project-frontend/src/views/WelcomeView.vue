@@ -5,7 +5,7 @@
                       src="afterglow.png"/>
         </div>
         <div class="welcome-title">
-            <div style="font-size: 30px;font-weight: bold">欢迎来到校园论坛</div>
+            <div style="font-size: 30px;font-weight: bold">欢迎来到校园互动交流平台</div>
             <div style="margin-top: 10px">在这里你可以日常闲聊、真诚交友、问题反馈、恋爱官宣、踩坑记录。</div>
             <div style="margin-top: 5px">这里提供匿名的情感表达和倾诉空间，当然你也可以与AI聊天。</div>
         </div>

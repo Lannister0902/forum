@@ -8,7 +8,7 @@ import {useRoute} from "vue-router";
 
 const adminMenu = [
   {
-    title: '校园论坛管理', icon: Location, sub: [
+    title: '校园互动交流平台管理', icon: Location, sub: [
       { title: '用户管理', icon: User, index: '/admin/user' },
       { title: '帖子管理', icon: Tickets, index: '/admin/forum' }
     ]

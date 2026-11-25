@@ -48,10 +48,10 @@ apiForumTypes(data => types.value = data)
   <div class="forum-admin">
     <div class="title">
       <el-icon><User/></el-icon>
-      校园论坛帖子列表
+      校园互动交流平台帖子列表
     </div>
     <div class="desc">
-      此处管理校园论坛的帖子
+      此处管理校园互动交流平台的帖子
     </div>
     <el-table :data="topicList.list" height="325">
       <el-table-column prop="id" label="ID" width="79" align="center"/>

@@ -38,7 +38,7 @@ watchEffect(() => apiUserList(userTable.page, userTable.size, data => {
   <div class="user-admin">
     <div class="title">
       <el-icon><User/></el-icon>
-      校园论坛用户列表
+      校园互动交流平台用户列表
     </div>
     <div class="desc">
       此处管理用户的账号信息

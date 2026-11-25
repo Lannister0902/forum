@@ -1,6 +1,7 @@
 import { defineStore } from "pinia";
 import axios from "axios";
 
+// 全局状态管理，存储用户信息和论坛信息，登录成功后从后端获取并存储。同时提供一些辅助方法，如根据 ID 查找论坛类型和获取用户头像 URL。
 export const useStore = defineStore('general', {
     state:() => {
         return {

@@ -55,7 +55,7 @@ public class SecurityConfiguration {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         return http
-                // 1. 权限控制
+                // 1. 权限控制，使用基于角色的访问控制，定义不同接口的访问权限
                 .authorizeHttpRequests(conf -> conf
                         .requestMatchers("/api/auth/**", "/error").permitAll()  // 登录注册接口允许所有人访问
                         .requestMatchers("/images/**").permitAll()   // 允许所有图片静态资源
@@ -69,7 +69,7 @@ public class SecurityConfiguration {
                         // === 性能测试临时开放结束 ===
                         .anyRequest().hasAnyRole(Const.ROLE_DEFAULT, Const.ROLE_ADMIN)    // 其他接口需要登录后才能访问
                 )
-                // 2. 登录配置
+                // 2. 登录配置，指定登录接口地址，并统一处理登录成功和失败的响应
                 .formLogin(conf -> conf
                         .loginProcessingUrl("/api/auth/login")  // 登录接口地址
                         .failureHandler(this::handleProcess)    // 登录成功处理
@@ -87,22 +87,24 @@ public class SecurityConfiguration {
                 // 禁用异步校验
                 .securityMatcher(new DispatcherTypeRequestMatcher(DispatcherType.REQUEST))
                 .securityMatcher(new NegatedRequestMatcher(new DispatcherTypeRequestMatcher(DispatcherType.ASYNC)))
-                // 3. 禁用CSRF（前后端分离项目通常禁用）
+                // 3. 禁用CSRF（前后端分离项目禁用）
                 .csrf(AbstractHttpConfigurer::disable)
                 // 4. 禁用Session（使用JWT，不需要Session）
                 .sessionManagement(conf -> conf
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                // 5. 添加自定义过滤器
+                // 5. 添加自定义过滤器，在UsernamePasswordAuthenticationFilter之前添加日志过滤器和JWT认证过滤器
                 .addFilterBefore(requestLogFilter, UsernamePasswordAuthenticationFilter.class)
                 .addFilterBefore(jwtAuthenticationFilter, RequestLogFilter.class)
                 .build();
     }
 
     /**
+     * 配置自定义的认证失败处理器和访问拒绝处理器
      * 将多种类型的Handler整合到同一个方法中，包含：
      * - 登录成功
      * - 登录失败
      * - 未登录拦截/无权限拦截
+     * Spring Security 的异常（如未认证、权限不足）统一转换为 `RestBean` 格式响应。
      * @param request 请求
      * @param response 响应
      * @param exceptionOrAuthentication 异常或是验证实体

@@ -19,6 +19,8 @@ public class ImageController {
     @Resource
     ImageService service;
 
+    // 用户在 Quill 编辑器中上传图片，前端进行格式校验（仅支持 JPG、PNG）和大小校验
+    // 校验通过后，通过 POST 请求发送到后端 `/api/image/cache` 接口
     @PostMapping("/cache")
     public RestBean<String> uploadImage(@RequestParam("file") MultipartFile file,
                                         @RequestAttribute(Const.ATTR_USER_ID) int id,
