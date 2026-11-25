@@ -47,10 +47,11 @@ public class FlowLimitingFilter extends HttpFilter {
     @Override
     protected void doFilter(HttpServletRequest request, HttpServletResponse response, FilterChain chain) throws IOException, ServletException {
         String address = request.getRemoteAddr();
-        if ("OPTIONS".equals(request.getMethod()) && !tryCount(address))
-            this.writeBlockMessage(response);
-        else
+        // OPTIONS预检请求直接放行，其余请求进行计数限流
+        if ("OPTIONS".equals(request.getMethod()) || tryCount(address))
             chain.doFilter(request, response);
+        else
+            this.writeBlockMessage(response);
     }
 
     /**
