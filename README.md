@@ -32,7 +32,6 @@
 ```
 my-project-backend/   Spring Boot 后端
 my-project-frontend/  Vue 3 前端
-start-dev.bat         一键启动（中间件 + 前后端）
 start-middleware.bat  启动中间件（MySQL / Redis / RabbitMQ / MinIO / MaxKB）
 reserve-ports.bat     中间件端口预留（可选，需管理员）
 ```
