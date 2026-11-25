@@ -32,8 +32,8 @@
 ```
 my-project-backend/   Spring Boot 后端
 my-project-frontend/  Vue 3 前端
-start-dev.bat         一键启动（Windows）
-run-backend.bat       单独启动后端
+start-dev.bat         一键启动（中间件 + 前后端）
+start-middleware.bat  启动中间件（MySQL / Redis / RabbitMQ / MinIO / MaxKB）
 reserve-ports.bat     中间件端口预留（可选，需管理员）
 ```
 
@@ -46,7 +46,9 @@ reserve-ports.bat     中间件端口预留（可选，需管理员）
 
 ## 快速启动
 
-**Windows 一键启动**：双击 `start-dev.bat`，脚本会依次启动 MySQL 服务、Docker 容器、WSL 保活窗口、后端与前端，并打印访问地址。
+**Windows 一键启动中间件**：双击 `start-middleware.bat`，启动 MySQL 服务、Docker 容器（Redis / RabbitMQ / MinIO / MaxKB）及 WSL 保活窗口，并打印各端口状态。
+
+**在 IntelliJ IDEA 中开发**：先运行 `start-middleware.bat`，然后在 IDEA 中运行 `MyProjectBackendApplication`（需勾选 Maven 的 *Delegate IDE build/run actions to Maven*，或在运行配置的 VM options 中加 `-Dspring.profiles.active=dev`，否则配置中的 `@environment@` 占位符不会被替换），前端在 IDEA 终端执行 `npm run dev`。
 
 手动启动：
 
