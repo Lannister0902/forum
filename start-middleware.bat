@@ -26,7 +26,7 @@ start /min "WSL-KeepAlive" wsl -u root -e bash -c "while true; do sleep 60; done
 echo.
 echo ============================================
 echo  Middleware ready. Backend and frontend are NOT started.
-echo  Start them from IntelliJ IDEA, or run start-dev.bat instead.
+echo  Run MyProjectBackendApplication in IntelliJ IDEA, and npm run dev for frontend.
 echo ============================================
 echo   MySQL       localhost:3306
 echo   Redis       localhost:6379
