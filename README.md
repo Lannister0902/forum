@@ -83,3 +83,4 @@ npm run dev
 - 仓库未包含数据库初始化脚本，`study` 库的表结构需自行建表（按 `entity/dto` 下的实体类字段创建）
 - 邮箱验证码依赖 SMTP 配置；AI 聊天依赖 8099 端口的本地网关
 - 生产环境建议：密钥外置为环境变量、关闭或鉴权 Swagger、收紧 CORS
+- 该项目模拟运行时Redis、RabbitMQ、MinIO、MaxKB等中间件部署在wsl-Docker，MySQL部署在宿主机
